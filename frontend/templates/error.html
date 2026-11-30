@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Error{% endblock %}
+{% block content %}<div class="container page">
+<div class="text-center py-5"><h1 class="text-navy">{{ error.code }} &ndash; {{ error.name }}</h1><p>{{ error.description }}</p>
+<a class="btn btn-teal" href="{{ url_for('main.home') }}">Back to home</a></div>
+</div>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Legal Assistant{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy" data-en="Multilingual Legal Assistant" data-sw="Msaidizi wa Kisheria wa Lugha Nyingi">Multilingual Legal Assistant</h1>
+<div class="alert alert-warning" data-en="General information, not professional legal advice. Answers come from a fixed, curated set." data-sw="Taarifa za jumla, si ushauri wa kitaalamu wa kisheria. Majibu yanatoka kwenye orodha maalum iliyoandaliwa.">General information, not professional legal advice. Answers come from a fixed, curated set.</div>
+<div class="d-flex gap-2 mb-2"><select class="form-select w-auto" id="language" aria-label="Language"><option value="en">English</option><option value="sw">Kiswahili</option></select>
+<button class="btn btn-outline-secondary" id="clear" data-en="Clear conversation" data-sw="Futa mazungumzo">Clear conversation</button></div>
+<div id="chat" class="chat border rounded p-3 mb-2" aria-live="polite">{% for h in history %}<div class="bubble {{ h.sender }}">{{ h.message }}</div>{% endfor %}</div>
+{% for lang, questions in suggestions.items() %}<div class="suggestions {% if lang != 'en' %}d-none{% endif %}" data-lang="{{ lang }}">{% for q in questions %}<button type="button" class="btn btn-sm btn-outline-primary m-1 suggestion">{{ q }}</button>{% endfor %}</div>{% endfor %}
+<form id="chat-form" class="input-group mt-2"><input class="form-control" id="message" maxlength="500" required autocomplete="off" aria-label="Your question" data-placeholder-en="Type your question" data-placeholder-sw="Andika swali lako" placeholder="Type your question">
+<button class="btn btn-teal" data-en="Send" data-sw="Tuma">Send</button></form>
+{% if not g.user %}<p class="small text-muted mt-2">Log in to keep your chat history.</p>{% endif %}
+</div>{% endblock %}

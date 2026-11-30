@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Contract{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Contract draft: {{ e.full_name }}</h1>
+<div class="alert alert-info">The fields follow the particulars in section 10 of the Employment Act. Write your own terms and have them reviewed. Saving sets the status back to Draft.</div>
+<form method="post">{{ m.csrf() }}
+{% for name, label, required in fields %}<div class="mb-3"><label class="form-label" for="{{ name }}">{{ label }}{% if not required %} (optional){% endif %}</label>
+<textarea class="form-control" id="{{ name }}" name="{{ name }}" rows="2" maxlength="1500" {% if required %}required{% endif %}>{{ d.get(name,'') }}</textarea></div>{% endfor %}
+{{ m.field('end_date','End date (required for a fixed term)','date', request.form.get('end_date', end_date or ''), e.employment_type == 'Fixed term') }}
+<button class="btn btn-teal">Save draft</button> <a class="btn btn-link" href="{{ url_for('compliance.employee', employee_id=e.id) }}">Cancel</a></form>
+</div>{% endblock %}

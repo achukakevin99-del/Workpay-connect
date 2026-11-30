@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Hiring Compliance Copilot{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Hiring Compliance Copilot</h1>
+<p class="lead">Organise employment documents and see what is missing or needs confirmation.</p>
+<div class="alert alert-warning">This tool never declares anyone legally eligible to work. "Checked by employer" records your own check; WorkPay Connect verifies nothing.</div>
+{% if g.user and g.user.role == 'employer' %}<a class="btn btn-teal" href="{{ url_for('compliance.new_employee') }}">Add employee</a> <a class="btn btn-outline-secondary" href="{{ url_for('main.employer') }}">My records</a>
+{% else %}<a class="btn btn-teal" href="{{ url_for('auth.register') }}">Register as an employer</a>{% endif %}
+<h2 class="h4 mt-4">Official sources</h2>
+<ul><li><a href="https://new.kenyalaw.org/akn/ke/act/2007/11/eng@2024-04-26" rel="noopener" target="_blank">Employment Act (Kenya Law)</a></li>
+<li><a href="https://immigration.go.ke/work-permits/" rel="noopener" target="_blank">Work permits and passes (Immigration)</a></li>
+<li><a href="https://fns.immigration.go.ke/infopack/permits/classD/" rel="noopener" target="_blank">Class D requirements (eFNS)</a></li></ul>
+</div>{% endblock %}

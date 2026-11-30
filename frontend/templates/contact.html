@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Contact{% endblock %}
+{% block content %}<div class="container page">
+<div class="row justify-content-center"><div class="col-md-7"><h1 class="text-navy">Contact us</h1>
+<p>Send a question or report an issue.</p>
+<form method="post">{{ m.csrf() }}{{ m.field('name','Your name') }}{{ m.field('email','Email','email') }}
+<div class="mb-3"><label class="form-label" for="message">Message</label><textarea class="form-control" id="message" name="message" rows="5" maxlength="2000" required>{{ request.form.message }}</textarea></div>
+<button class="btn btn-teal">Send</button></form></div></div>
+</div>{% endblock %}

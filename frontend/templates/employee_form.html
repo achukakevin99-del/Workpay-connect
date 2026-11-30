@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Add employee{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Employee information</h1>
+<form method="post" class="row"><div class="col-md-6">{{ m.csrf() }}
+{{ m.field('full_name','Employee full name') }}{{ m.field('job_title','Job title') }}{{ m.field('nationality','Nationality') }}
+{{ m.select('is_foreign','Is the employee a foreign national (not a Kenyan citizen)?',[('0','No'),('1','Yes')]) }}
+{% set opts = [] %}{% for t in types %}{% set _ = opts.append((t,t)) %}{% endfor %}
+{{ m.select('employment_type','Employment type',opts) }}</div><div class="col-md-6">
+{{ m.field('start_date','Starting date','date') }}{{ m.field('salary','Monthly gross salary (KES)','number',extra={'min':0,'step':'0.01'}) }}
+{{ m.field('duration_months','Contract duration in months (0 if not fixed)','number',request.form.get('duration_months','0'),extra={'min':0,'max':600}) }}
+<div class="mb-3"><label class="form-label" for="required_documents">Other required documents (one per line)</label><textarea class="form-control" id="required_documents" name="required_documents" rows="4" maxlength="1000">{{ request.form.required_documents }}</textarea></div>
+</div><div><button class="btn btn-teal">Generate checklist</button></div></form>
+</div>{% endblock %}

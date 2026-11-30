@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}New invoice{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">New invoice or payment request</h1>
+<form method="post">{{ m.csrf() }}<div class="row">
+<div class="col-md-6">{{ m.select('doc_type','Document type',[('Invoice','Invoice'),('Payment request','Payment request')]) }}{{ m.field('business_name','Business name') }}
+{% set opts = [] %}{% for c in clients %}{% set _ = opts.append((c.id, c.name)) %}{% endfor %}{{ m.select('client_id','Client',opts) }}</div>
+<div class="col-md-6">{{ m.field('invoice_date','Date','date', request.form.get('invoice_date', today)) }}{{ m.field('due_date','Payment deadline','date') }}</div></div>
+<h2 class="h5">Services and products</h2><div id="items">
+<div class="row g-2 mb-2 item-row"><div class="col-12 col-md-6"><input class="form-control" name="description" placeholder="Description of work" aria-label="Description" maxlength="255" required></div>
+<div class="col-4 col-md-2"><input class="form-control qty" name="quantity" type="number" min="0.01" step="0.01" value="1" aria-label="Quantity" required></div>
+<div class="col-5 col-md-3"><input class="form-control price" name="unit_price" type="number" min="0" step="0.01" placeholder="Unit price" aria-label="Unit price" required></div>
+<div class="col-3 col-md-1"><button type="button" class="btn btn-outline-danger remove-item" aria-label="Remove item">&times;</button></div></div></div>
+<button type="button" class="btn btn-outline-secondary" id="add-item">Add item</button>
+<p class="fs-5 mt-3">Total: <strong id="total">KES 0.00</strong></p><button class="btn btn-teal">Save as draft</button></form>
+</div>{% endblock %}

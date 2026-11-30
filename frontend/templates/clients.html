@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Clients{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Clients</h1>
+<div class="row"><div class="col-md-5"><form method="post">{{ m.csrf() }}{{ m.field('name','Client name') }}{{ m.field('email','Client email','email') }}{{ m.field('phone','Phone number','tel', required=False) }}<button class="btn btn-teal">Save client</button></form></div>
+<div class="col-md-7"><ul class="list-group">{% for c in clients %}<li class="list-group-item"><strong>{{ c.name }}</strong><br>{{ c.email }} {{ c.phone or '' }}</li>{% else %}<li class="list-group-item">No clients yet.</li>{% endfor %}</ul>
+<a class="btn btn-link" href="{{ url_for('payments.new_invoice') if clients else url_for('payments.index') }}">Continue</a></div></div>
+</div>{% endblock %}

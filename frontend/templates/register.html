@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Register{% endblock %}
+{% block content %}<div class="container page">
+<div class="row justify-content-center"><div class="col-md-6"><div class="auth-icon"><span class="icon-box"><i class="fa-solid fa-user-plus"></i></span></div><h1 class="text-navy">Create an account</h1>
+<form method="post">{{ m.csrf() }}
+{{ m.select('role','Account type',[('employer','Employer'),('jobseeker','Job seeker / freelancer')]) }}
+{{ m.field('full_name','Full name') }}{{ m.field('email','Email','email') }}
+{{ m.field('organisation','Organisation name (employers only)', required=False) }}
+{{ m.field('password','Password (8+ characters, not only letters or only numbers)','password','',extra={'minlength':8}) }}
+{{ m.field('confirm','Confirm password','password','') }}
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="show-passwords"><label class="form-check-label" for="show-passwords">Show passwords</label></div>
+<button class="btn btn-teal">Register</button></form></div></div>
+</div>{% endblock %}

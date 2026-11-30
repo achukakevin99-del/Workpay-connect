@@ -1,0 +1,27 @@
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro field(name, label, type='text', value=None, required=True, extra={}) %}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+    value="{{ value if value is not none else request.form.get(name, '') }}" {% if required %}required{% endif %}{{ extra|xmlattr }}>
+</div>
+{% endmacro %}
+{% macro select(name, label, options, selected='') %}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}</label>
+  <select class="form-select" id="{{ name }}" name="{{ name }}">
+    {% for value, text in options %}<option value="{{ value }}" {% if value|string == request.form.get(name, selected)|string %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+{% macro badge(status) %}
+{% set colour = {'Paid':'success','Signed':'success','Checked by employer':'success','Overdue':'danger','Missing':'danger','Pending':'warning','Needs professional confirmation':'warning','Sent':'primary'}.get(status, 'secondary') %}
+<span class="badge text-bg-{{ colour }}">{{ status }}</span>
+{% endmacro %}
+{% macro stats(s) %}
+<div class="row g-3 mb-4">
+  {% for label, value in [('Total invoiced', s.invoiced|money), ('Total paid', s.paid|money), ('Outstanding', s.outstanding|money), ('Overdue invoices', s.overdue)] %}
+  <div class="col-6 col-lg-3"><div class="card stat h-100"><div class="card-body"><div class="small text-muted">{{ label }}</div><div class="fs-5 fw-bold">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+{% endmacro %}

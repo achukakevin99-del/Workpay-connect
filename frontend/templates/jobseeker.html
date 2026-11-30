@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Job Seeker Dashboard{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Job seeker / freelancer dashboard</h1>
+{% include "notices.html" %}
+{{ m.stats(stats) }}
+<p><a class="btn btn-teal" href="{{ url_for('payments.index') }}">Invoices and payments</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('assistant.index') }}">Employment information</a></p>
+<h2 class="h4">Before you start a job</h2>
+<p class="small text-muted">Good-practice checklist. Ticks are not saved.</p>
+{% for item in ['I have a written offer or contract','I understand my pay, deductions and pay dates','I know my hours, place of work and leave','I have kept a copy of everything I signed','If I am a foreign national, I have confirmed my permit with Immigration or a professional'] %}
+<div class="form-check"><input class="form-check-input" type="checkbox" id="c{{ loop.index }}"><label class="form-check-label" for="c{{ loop.index }}">{{ item }}</label></div>
+{% endfor %}
+</div>{% endblock %}

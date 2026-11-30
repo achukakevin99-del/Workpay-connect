@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Invoice{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">{{ i.doc_type }} {{ i.invoice_number }}</h1><p>{{ m.badge(i.status) }}</p>
+<div class="card"><div class="card-body"><h2 class="h4">{{ i.business_name }}</h2>
+<p>Bill to: <strong>{{ client.name }}</strong>, {{ client.email }} {{ client.phone or '' }}<br>Date: {{ i.invoice_date }} &middot; Deadline: {{ i.due_date }}</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>
+{% for x in items %}<tr><td>{{ x.description }}</td><td>{{ '%g'|format(x.quantity|float) }}</td><td>{{ x.unit_price|money }}</td><td>{{ x.line_total|money }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="text-end">Total: <strong>{{ i.total|money }}</strong><br>Paid: {{ i.paid|money }}<br>Balance: <strong>{{ i.balance|money }}</strong></p>
+<p class="small text-muted mb-0">Not a KRA eTIMS tax invoice.</p></div></div>
+<div class="d-flex flex-wrap gap-2 my-3"><a class="btn btn-teal" href="{{ url_for('payments.pdf', invoice_id=i.id) }}">Download PDF</a>
+{% if i.balance > 0 %}{% for s in ['Sent','Pending'] %}<form method="post" action="{{ url_for('payments.set_status', invoice_id=i.id) }}">{{ m.csrf() }}<input type="hidden" name="status" value="{{ s }}"><button class="btn btn-outline-primary">Mark {{ s }}</button></form>{% endfor %}{% endif %}
+{% if i.status == 'Draft' %}<form method="post" action="{{ url_for('payments.delete', invoice_id=i.id) }}" data-confirm="Delete this draft?">{{ m.csrf() }}<button class="btn btn-outline-danger">Delete draft</button></form>{% endif %}</div>
+<p class="small text-muted">Marking as Sent only updates the status. Download the PDF and send it yourself.</p>
+{% if i.status != 'Draft' and i.balance > 0 %}<h2 class="h4">Record a payment you received</h2>
+<form method="post" action="{{ url_for('payments.pay', invoice_id=i.id) }}" class="row">{{ m.csrf() }}
+<div class="col-md-3">{{ m.field('amount','Amount','number', i.balance, extra={'min':'0.01','step':'0.01','max':i.balance}) }}</div>
+{% set opts = [] %}{% for x in methods %}{% set _ = opts.append((x,x)) %}{% endfor %}<div class="col-md-3">{{ m.select('method','Method',opts) }}</div>
+<div class="col-md-3">{{ m.field('reference','Reference', required=False) }}</div><div class="col-md-3">{{ m.field('paid_on','Date received','date', today) }}</div>
+<div><button class="btn btn-teal">Record payment</button></div></form>{% endif %}
+<h2 class="h4 mt-3">Payments</h2><ul>{% for p in payments %}<li>{{ p.paid_on }}: {{ p.amount|money }} &ndash; {{ p.method }} {{ p.reference or '' }}</li>{% else %}<li>None recorded.</li>{% endfor %}</ul>
+</div>{% endblock %}

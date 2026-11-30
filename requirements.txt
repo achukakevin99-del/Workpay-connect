@@ -1,0 +1,7 @@
+Flask>=3.0
+python-dotenv>=1.0
+reportlab>=4.0
+mysql-connector-python>=8.0
+# for tests
+pytest>=8.0
+pypdf>=4.0

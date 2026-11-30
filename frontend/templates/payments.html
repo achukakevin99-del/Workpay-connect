@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Payment Readiness Hub{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Payment Readiness Hub</h1>
+<div class="alert alert-warning">An invoice made here is <strong>not</strong> a KRA eTIMS tax invoice and is not sent to KRA. See <a href="https://www.kra.go.ke/component/kra_services/service/16" target="_blank" rel="noopener">KRA eTIMS</a>.</div>
+{% if invoices is none %}<p>Log in as an employer or job seeker to create invoices.</p><a class="btn btn-teal" href="{{ url_for('auth.login') }}">Log in</a>
+{% else %}{{ m.stats(stats) }}
+<p><a class="btn btn-teal" href="{{ url_for('payments.new_invoice') }}">New invoice or payment request</a> <a class="btn btn-outline-secondary" href="{{ url_for('payments.clients') }}">Clients</a></p>
+<h2 class="h4">Invoices</h2><div class="table-responsive"><table class="table"><thead><tr><th>Number</th><th>Client</th><th>Deadline</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead><tbody>
+{% for i in invoices %}<tr><td><a href="{{ url_for('payments.view', invoice_id=i.id) }}">{{ i.invoice_number }}</a></td><td>{{ i.client_name }}</td><td>{{ i.due_date }}</td><td>{{ i.total|money }}</td><td>{{ i.balance|money }}</td><td>{{ m.badge(i.status) }}</td></tr>
+{% else %}<tr><td colspan="6">No invoices yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="h4">Payment history</h2><div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Invoice</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+{% for p in history %}<tr><td>{{ p.paid_on }}</td><td>{{ p.invoice_number }}</td><td>{{ p.method }}</td><td>{{ p.amount|money }}</td></tr>{% else %}<tr><td colspan="4">No payments recorded.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+<h2 class="h4 mt-4">Planned, not yet built</h2>
+<ul><li>M-Pesa payment requests and confirmations through Safaricom's developer platform.</li><li>eTIMS integration, subject to KRA's onboarding and testing process.</li></ul>
+</div>{% endblock %}

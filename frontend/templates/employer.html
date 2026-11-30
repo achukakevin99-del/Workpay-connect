@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Employer Dashboard{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">Employer dashboard</h1>
+{% include "notices.html" %}
+<p><a class="btn btn-teal" href="{{ url_for('compliance.new_employee') }}">Add employee</a>
+<a class="btn btn-outline-secondary" href="{{ url_for('payments.index') }}">Invoices and payments</a></p>
+{{ m.stats(stats) }}
+<h2 class="h4">Compliance reminders</h2>
+<ul>{% for r in reminders %}<li>{{ r }}</li>{% else %}<li>No reminders. This does not mean a record is legally compliant.</li>{% endfor %}</ul>
+<h2 class="h4">Employee records</h2>
+<div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Job title</th><th>Type</th><th>Start</th><th>Contract</th></tr></thead><tbody>
+{% for e in staff %}<tr><td><a href="{{ url_for('compliance.employee', employee_id=e.id) }}">{{ e.full_name }}</a></td><td>{{ e.job_title }}</td><td>{{ e.employment_type }}</td><td>{{ e.start_date }}</td><td>{{ m.badge(e.contract_status or 'Not drafted') }}</td></tr>
+{% else %}<tr><td colspan="5">No employees yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>{% endblock %}

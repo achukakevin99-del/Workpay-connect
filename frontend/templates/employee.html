@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block title %}Employee record{% endblock %}
+{% block content %}<div class="container page">
+<h1 class="text-navy">{{ e.full_name }}</h1>
+<p>{{ e.job_title }} &middot; {{ e.nationality }} &middot; {{ e.employment_type }} &middot; starts {{ e.start_date }} &middot; {{ e.salary|money }} &middot; duration: {{ e.duration_months or 'not fixed' }}{% if e.duration_months %} month(s){% endif %}</p>
+<div class="alert alert-warning">Eligibility to work is <strong>not determined</strong> here. Confirm legal questions with an authorized professional.</div>
+<h2 class="h4">Employment readiness checklist</h2>
+<form method="post" action="{{ url_for('compliance.save_checklist', employee_id=e.id) }}">{{ m.csrf() }}
+{% for category in categories %}{% set rows = items|selectattr('category','equalto',category)|list %}{% if rows %}
+<h3 class="h5 mt-3">{{ category }}{% if category == 'Work authorization' %} (foreign national){% endif %}</h3>
+{% for item in rows %}<div class="row g-2 align-items-center border-bottom py-2"><div class="col-md-8">{{ item.item }} {{ m.badge(item.status) }}</div>
+<div class="col-md-4"><select class="form-select form-select-sm" name="item_{{ item.id }}" aria-label="Status">{% for s in statuses %}<option {% if s == item.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div></div>{% endfor %}
+{% endif %}{% endfor %}
+<button class="btn btn-teal mt-3">Save checklist</button></form>
+{% if permit %}<h2 class="h4 mt-4">Work authorization record (unverified)</h2>
+<form method="post" action="{{ url_for('compliance.save_permit', employee_id=e.id) }}" class="row">{{ m.csrf() }}
+<div class="col-md-4">{{ m.field('permit_class','Permit or pass class', value=permit.permit_class or '', required=False) }}</div>
+<div class="col-md-4">{{ m.field('reference_number','Reference number', value=permit.reference_number or '', required=False) }}</div>
+<div class="col-md-4">{{ m.field('expiry_date','Expiry date','date', permit.expiry_date or '', False) }}</div>
+<div><button class="btn btn-outline-primary">Save permit details</button></div></form>{% endif %}
+<h2 class="h4 mt-4">Employment contract</h2>
+<p><a class="btn btn-teal" href="{{ url_for('compliance.contract', employee_id=e.id) }}">{{ 'Edit' if contract else 'Prepare' }} contract</a>
+{% if contract %}<a class="btn btn-outline-secondary" href="{{ url_for('compliance.contract_pdf', employee_id=e.id) }}">Download PDF</a> {{ m.badge(contract.status) }}{% endif %}</p>
+{% if contract %}<form method="post" action="{{ url_for('compliance.contract_status', employee_id=e.id) }}" class="d-flex gap-2 mb-3">{{ m.csrf() }}
+<select class="form-select w-auto" name="status" aria-label="Contract status">{% for s in contract_statuses %}<option {% if s == contract.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn btn-outline-primary">Update status</button></form>{% endif %}
+<h2 class="h4 mt-4">Documents</h2>
+<ul>{% for d in docs %}<li><a href="{{ url_for('compliance.download', document_id=d.id) }}">{{ d.original_name }}</a></li>{% else %}<li>None uploaded.</li>{% endfor %}</ul>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('compliance.upload', employee_id=e.id) }}" class="d-flex flex-wrap gap-2">{{ m.csrf() }}
+<input class="form-control w-auto mw-100" type="file" name="document" accept=".pdf,.png,.jpg,.jpeg" required aria-label="Document"><button class="btn btn-outline-primary">Upload</button></form>
+<form method="post" action="{{ url_for('compliance.delete_employee', employee_id=e.id) }}" data-confirm="Delete this record and its documents?" class="mt-5">{{ m.csrf() }}<button class="btn btn-outline-danger">Delete employee record</button></form>
+</div>{% endblock %}
